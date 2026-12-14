@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "Multi-Language Adventurer Profile",
+      "description": "Private player progress across Java, JavaScript, Python, HTML, CSS, Library lessons, practice challenges, and activity calendar.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "activeLanguage": { "type": "string", "enum": ["java", "javascript", "python", "html", "css"] },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "streak": { "type": "integer" },
+        "lastActiveDate": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "completedQuests": { "type": "array" },
+        "defeatedMonsters": { "type": "array" },
+        "unlockedAchievements": { "type": "array" },
+        "completedLessons": { "type": "array" },
+        "bookmarkedLessons": { "type": "array" },
+        "recentLessons": { "type": "array" },
+        "completedPracticeIds": { "type": "array" },
+        "activeDays": { "type": "array" },
+        "unlockedSkills": { "type": "array" },
+        "masteredSkills": { "type": "array" },
+        "completedBossStages": { "type": "array" },
+        "defeatedBosses": { "type": "array" },
+        "totalAttempts": { "type": "integer" },
+        "successfulRuns": { "type": "integer" },
+        "dailyMissionCompleted": { "type": "boolean" },
+        "languageXp": { "type": "object" },
+        "languageAttempts": { "type": "object" },
+        "languageSuccesses": { "type": "object" },
+        "errorCategoryCounts": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "title",
+        "activeLanguage",
+        "xp",
+        "level",
+        "streak",
+        "lastActiveDate",
+        "completedQuests",
+        "defeatedMonsters",
+        "unlockedAchievements",
+        "completedLessons",
+        "bookmarkedLessons",
+        "recentLessons",
+        "completedPracticeIds",
+        "activeDays",
+        "unlockedSkills",
+        "masteredSkills",
+        "completedBossStages",
+        "defeatedBosses",
+        "totalAttempts",
+        "successfulRuns",
+        "dailyMissionCompleted",
+        "languageXp",
+        "languageAttempts",
+        "languageSuccesses",
+        "errorCategoryCounts",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JournalEntry": {
+      "title": "Multi-Language Adventurer Journal Entry",
+      "description": "A saved debugging encounter, code example, or personal note with language, topic, original code, error result, explanation, corrected code, and personal note.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "language": { "type": "string", "enum": ["java", "javascript", "python", "html", "css"] },
+        "topic": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "questId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kingdomId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monsterId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monsterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "errorCategory": { "type": "string", "enum": ["syntax", "runtime", "logical", "markup", "style"] },
+        "buggyCode": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "correctedCode": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "lessonLearned": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "personalNote": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["victory", "study", "example"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "language",
+        "topic",
+        "questId",
+        "kingdomId",
+        "monsterId",
+        "monsterName",
+        "errorCategory",
+        "buggyCode",
+        "correctedCode",
+        "explanation",
+        "lessonLearned",
+        "personalNote",
+        "status",
+        "createdAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "Hero Leaderboard Entry",
+      "description": "Public non-PII hero standing for the Heroes of the Codeverse leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "level": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "monstersDefeated": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "title",
+        "level",
+        "xp",
+        "monstersDefeated",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private adventurer profile, multi-language mastery, library completion, bookmarks, and streak activity calendar."
+    },
+    "/users/{userId}/journal/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalEntry" },
+      "description": "Personal multi-language learning journal entries, saved code examples, and debugging encounters."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII hero rankings for authenticated players."
+    }
+  }
+}

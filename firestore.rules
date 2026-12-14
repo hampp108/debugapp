@@ -1,0 +1,335 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 64));
+    }
+
+    function isValidLanguageMap(m) {
+      return m is map
+        && m.keys().hasAll(['java', 'javascript', 'python', 'html', 'css'])
+        && m.keys().hasOnly(['java', 'javascript', 'python', 'html', 'css'])
+        && m.java is int && m.java >= 0 && m.java <= 500000
+        && m.javascript is int && m.javascript >= 0 && m.javascript <= 500000
+        && m.python is int && m.python >= 0 && m.python <= 500000
+        && m.html is int && m.html >= 0 && m.html <= 500000
+        && m.css is int && m.css >= 0 && m.css <= 500000;
+    }
+
+    function isValidErrorMap(m) {
+      return m is map
+        && m.keys().hasAll(['syntax', 'runtime', 'logical', 'markup', 'style'])
+        && m.keys().hasOnly(['syntax', 'runtime', 'logical', 'markup', 'style'])
+        && m.syntax is int && m.syntax >= 0 && m.syntax <= 100000
+        && m.runtime is int && m.runtime >= 0 && m.runtime <= 100000
+        && m.logical is int && m.logical >= 0 && m.logical <= 100000
+        && m.markup is int && m.markup >= 0 && m.markup <= 100000
+        && m.style is int && m.style >= 0 && m.style <= 100000;
+    }
+
+    function isValidUserProfile(data, pathUid) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'email',
+        'title',
+        'activeLanguage',
+        'xp',
+        'level',
+        'streak',
+        'lastActiveDate',
+        'completedQuests',
+        'defeatedMonsters',
+        'unlockedAchievements',
+        'completedLessons',
+        'bookmarkedLessons',
+        'recentLessons',
+        'completedPracticeIds',
+        'activeDays',
+        'unlockedSkills',
+        'masteredSkills',
+        'completedBossStages',
+        'defeatedBosses',
+        'totalAttempts',
+        'successfulRuns',
+        'dailyMissionCompleted',
+        'languageXp',
+        'languageAttempts',
+        'languageSuccesses',
+        'errorCategoryCounts',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'email',
+        'title',
+        'activeLanguage',
+        'xp',
+        'level',
+        'streak',
+        'lastActiveDate',
+        'completedQuests',
+        'defeatedMonsters',
+        'unlockedAchievements',
+        'completedLessons',
+        'bookmarkedLessons',
+        'recentLessons',
+        'completedPracticeIds',
+        'activeDays',
+        'unlockedSkills',
+        'masteredSkills',
+        'completedBossStages',
+        'defeatedBosses',
+        'totalAttempts',
+        'successfulRuns',
+        'dailyMissionCompleted',
+        'languageXp',
+        'languageAttempts',
+        'languageSuccesses',
+        'errorCategoryCounts',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid == request.auth.uid
+      && data.uid == pathUid
+      && isValidId(data.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+      && data.email is string && data.email.size() <= 120
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 60
+      && data.activeLanguage in ['java', 'javascript', 'python', 'html', 'css']
+      && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+      && data.level is int && data.level >= 1 && data.level <= 100
+      && data.streak is int && data.streak >= 0 && data.streak <= 3650
+      && data.lastActiveDate is string && data.lastActiveDate.size() <= 20
+      && isBoundedStringList(data.completedQuests, 80)
+      && isBoundedStringList(data.defeatedMonsters, 40)
+      && isBoundedStringList(data.unlockedAchievements, 40)
+      && isBoundedStringList(data.completedLessons, 200)
+      && isBoundedStringList(data.bookmarkedLessons, 100)
+      && isBoundedStringList(data.recentLessons, 20)
+      && isBoundedStringList(data.completedPracticeIds, 200)
+      && isBoundedStringList(data.activeDays, 90)
+      && isBoundedStringList(data.unlockedSkills, 100)
+      && isBoundedStringList(data.masteredSkills, 100)
+      && isBoundedStringList(data.completedBossStages, 200)
+      && isBoundedStringList(data.defeatedBosses, 60)
+      && data.totalAttempts is int && data.totalAttempts >= 0
+      && data.successfulRuns is int && data.successfulRuns >= 0
+      && data.dailyMissionCompleted is bool
+      && isValidLanguageMap(data.languageXp)
+      && isValidLanguageMap(data.languageAttempts)
+      && isValidLanguageMap(data.languageSuccesses)
+      && isValidErrorMap(data.errorCategoryCounts)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidJournalEntry(data, pathUid) {
+      return data.keys().hasAll([
+        'userId',
+        'language',
+        'topic',
+        'questId',
+        'kingdomId',
+        'monsterId',
+        'monsterName',
+        'errorCategory',
+        'buggyCode',
+        'correctedCode',
+        'explanation',
+        'lessonLearned',
+        'personalNote',
+        'status',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'userId',
+        'language',
+        'topic',
+        'questId',
+        'kingdomId',
+        'monsterId',
+        'monsterName',
+        'errorCategory',
+        'buggyCode',
+        'correctedCode',
+        'explanation',
+        'lessonLearned',
+        'personalNote',
+        'status',
+        'createdAt'
+      ])
+      && data.userId == request.auth.uid
+      && data.userId == pathUid
+      && isValidId(data.userId)
+      && data.language in ['java', 'javascript', 'python', 'html', 'css']
+      && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 80
+      && isValidId(data.questId) && data.questId.size() <= 64
+      && isValidId(data.kingdomId) && data.kingdomId.size() <= 64
+      && isValidId(data.monsterId) && data.monsterId.size() <= 64
+      && data.monsterName is string && data.monsterName.size() >= 1 && data.monsterName.size() <= 80
+      && data.errorCategory in ['syntax', 'runtime', 'logical', 'markup', 'style']
+      && data.buggyCode is string && data.buggyCode.size() >= 1 && data.buggyCode.size() <= 8000
+      && data.correctedCode is string && data.correctedCode.size() >= 1 && data.correctedCode.size() <= 8000
+      && data.explanation is string && data.explanation.size() >= 1 && data.explanation.size() <= 1000
+      && data.lessonLearned is string && data.lessonLearned.size() >= 1 && data.lessonLearned.size() <= 1000
+      && data.personalNote is string && data.personalNote.size() <= 1000
+      && data.status in ['victory', 'study', 'example']
+      && data.createdAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, pathUid) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'title',
+        'level',
+        'xp',
+        'monstersDefeated',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'title',
+        'level',
+        'xp',
+        'monstersDefeated',
+        'updatedAt'
+      ])
+      && data.uid == request.auth.uid
+      && data.uid == pathUid
+      && isValidId(data.uid)
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 60
+      && data.level is int && data.level >= 1 && data.level <= 100
+      && data.xp is int && data.xp >= 0 && data.xp <= 1000000
+      && data.monstersDefeated is int && data.monstersDefeated >= 0 && data.monstersDefeated <= 100
+      && data.updatedAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'title',
+          'activeLanguage',
+          'xp',
+          'level',
+          'streak',
+          'lastActiveDate',
+          'completedQuests',
+          'defeatedMonsters',
+          'unlockedAchievements',
+          'completedLessons',
+          'bookmarkedLessons',
+          'recentLessons',
+          'completedPracticeIds',
+          'activeDays',
+          'unlockedSkills',
+          'masteredSkills',
+          'completedBossStages',
+          'defeatedBosses',
+          'totalAttempts',
+          'successfulRuns',
+          'dailyMissionCompleted',
+          'languageXp',
+          'languageAttempts',
+          'languageSuccesses',
+          'errorCategoryCounts',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /journal/{entryId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(entryId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId && resource.data.userId == request.auth.uid;
+        allow create: if isSignedIn()
+          && isVerified()
+          && isValidId(userId)
+          && isValidId(entryId)
+          && request.auth.uid == userId
+          && isValidJournalEntry(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(entryId) && request.auth.uid == userId;
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.xp is int && resource.data.xp >= 0;
+      allow create: if isSignedIn()
+        && isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'title',
+          'level',
+          'xp',
+          'monstersDefeated',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}

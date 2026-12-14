@@ -1,0 +1,6 @@
+{
+  "name": "Debug Quest — The Battle Against Bugs",
+  "description": "An immersive dark fantasy adventure game where players explore six programming kingdoms, defeat bug monsters by fixing real Java errors, and restore the Codeverse.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
